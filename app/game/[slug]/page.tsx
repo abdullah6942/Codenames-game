@@ -29,6 +29,9 @@ import { GameBoard } from "@/components/GameBoard";
 import { SpymasterControls } from "@/components/SpymasterControls";
 import { GameStatus } from "@/components/GameStatus";
 import { BackgroundBeams } from "@/components/ui/background-beams";
+import { RoleCard } from "@/components/RoleCard";
+import { RulesModal } from "@/components/RulesModal";
+import { BackgroundGradient } from "@/components/ui/background-gradient";
 
 export default function GamePage() {
     const params = useParams();
@@ -40,6 +43,7 @@ export default function GamePage() {
     const [nickname, setNickname] = useState("");
     const [joined, setJoined] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [isRulesOpen, setIsRulesOpen] = useState(false);
 
     // Listen for game state updates
     useEffect(() => {
@@ -155,46 +159,48 @@ export default function GamePage() {
     if (!joined || !gameState) {
         return (
             <div className="min-h-screen flex items-center justify-center bg-neutral-950 relative p-4">
-                <Card className="p-8 max-w-md w-full bg-neutral-900/80 border-neutral-800 relative z-10">
-                    <div className="text-center mb-6">
-                        <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-b from-neutral-200 to-neutral-600">
-                            🕵️ Codenames
-                        </h1>
-                        <p className="text-neutral-500">
-                            Room: <Badge variant="outline" className="border-neutral-700 text-neutral-300">{slug}</Badge>
-                        </p>
-                    </div>
-
-                    {error && (
-                        <Alert variant="destructive" className="mb-4">
-                            <AlertDescription>{error}</AlertDescription>
-                        </Alert>
-                    )}
-
-                    <form onSubmit={handleJoinRoom} className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium mb-2 text-neutral-300">
-                                Enter your nickname
-                            </label>
-                            <Input
-                                type="text"
-                                placeholder="Agent 007..."
-                                value={nickname}
-                                onChange={(e) => setNickname(e.target.value)}
-                                required
-                                maxLength={20}
-                                className="text-lg bg-neutral-950 border-neutral-800 text-neutral-200 placeholder:text-neutral-700 focus:ring-2 focus:ring-teal-500"
-                            />
+                <BackgroundGradient className="rounded-[22px] max-w-md w-full">
+                    <Card className="p-8 bg-neutral-900 border-0 rounded-[22px] relative z-10">
+                        <div className="text-center mb-6">
+                            <h1 className="text-4xl md:text-5xl font-bold mb-2 bg-clip-text text-transparent bg-gradient-to-b from-neutral-200 to-neutral-600">
+                                🕵️ Codenames
+                            </h1>
+                            <p className="text-neutral-500">
+                                Room: <Badge variant="outline" className="border-neutral-700 text-neutral-300">{slug}</Badge>
+                            </p>
                         </div>
-                        <Button
-                            type="submit"
-                            className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-lg text-white"
-                            disabled={!nickname.trim()}
-                        >
-                            Join Game
-                        </Button>
-                    </form>
-                </Card>
+
+                        {error && (
+                            <Alert variant="destructive" className="mb-4">
+                                <AlertDescription>{error}</AlertDescription>
+                            </Alert>
+                        )}
+
+                        <form onSubmit={handleJoinRoom} className="space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium mb-2 text-neutral-300">
+                                    Enter your nickname
+                                </label>
+                                <Input
+                                    type="text"
+                                    placeholder="Agent 007..."
+                                    value={nickname}
+                                    onChange={(e) => setNickname(e.target.value)}
+                                    required
+                                    maxLength={20}
+                                    className="text-lg bg-neutral-950 border-neutral-800 text-neutral-200 placeholder:text-neutral-700 focus:ring-2 focus:ring-teal-500"
+                                />
+                            </div>
+                            <Button
+                                type="submit"
+                                className="w-full bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-lg text-white"
+                                disabled={!nickname.trim()}
+                            >
+                                Join Game
+                            </Button>
+                        </form>
+                    </Card>
+                </BackgroundGradient>
                 <BackgroundBeams />
             </div>
         );
@@ -220,18 +226,19 @@ export default function GamePage() {
                             </Badge>
                         </div>
                         <div className="flex gap-2">
-                            <Button variant="outline" className="border-neutral-700 text-neutral-300 hover:bg-neutral-800" disabled>
-                                News
-                            </Button>
-                            <Button variant="outline" className="border-neutral-700 text-neutral-300 hover:bg-neutral-800" disabled>
+                            <Button
+                                variant="outline"
+                                className="border-neutral-700 text-neutral-300 hover:bg-neutral-800"
+                                onClick={() => setIsRulesOpen(true)}
+                            >
                                 📖 Rules
-                            </Button>
-                            <Button variant="outline" className="border-neutral-700 text-neutral-300 hover:bg-neutral-800" disabled>
-                                ⚙️ Settings
                             </Button>
                         </div>
                     </div>
                 </div>
+
+                {/* Rules Modal */}
+                <RulesModal isOpen={isRulesOpen} onClose={() => setIsRulesOpen(false)} />
 
                 {error && (
                     <div className="max-w-7xl mx-auto relative z-10 mb-4">
@@ -251,56 +258,20 @@ export default function GamePage() {
                             </div>
 
                             {/* Blue Operatives */}
-                            <Card className="bg-gradient-to-br from-blue-600 to-blue-700 border-0 rounded-2xl p-4">
-                                <h3 className="text-white font-bold mb-3">OPERATIVES</h3>
-                                <div className="bg-blue-500/30 rounded-xl min-h-[100px] p-3 mb-3">
-                                    {blueOperatives.length > 0 ? (
-                                        <div className="flex flex-wrap gap-2">
-                                            {blueOperatives.map(p => (
-                                                <div key={p.id} className="bg-white/20 rounded-full px-3 py-1 text-white text-sm">
-                                                    {p.nickname}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <div className="text-center text-white/50 text-sm py-8">
-                                            No operatives yet
-                                        </div>
-                                    )}
-                                </div>
-                                <Button
-                                    onClick={() => handleSetRole(Team.BLUE, PlayerRole.OPERATIVE)}
-                                    className="w-full bg-green-500 hover:bg-green-600 text-white font-bold rounded-full"
-                                >
-                                    JOIN TEAM
-                                </Button>
-                            </Card>
+                            <RoleCard
+                                title="OPERATIVES"
+                                players={blueOperatives}
+                                teamColor="blue"
+                                onJoinClick={() => handleSetRole(Team.BLUE, PlayerRole.OPERATIVE)}
+                            />
 
                             {/* Blue Spymasters */}
-                            <Card className="bg-gradient-to-br from-blue-600 to-blue-700 border-0 rounded-2xl p-4">
-                                <h3 className="text-white font-bold mb-3">SPYMASTERS</h3>
-                                <div className="bg-blue-500/30 rounded-xl min-h-[100px] p-3 mb-3">
-                                    {blueSpymasters.length > 0 ? (
-                                        <div className="flex flex-wrap gap-2">
-                                            {blueSpymasters.map(p => (
-                                                <div key={p.id} className="bg-white/20 rounded-full px-3 py-1 text-white text-sm">
-                                                    🎭 {p.nickname}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <div className="text-center text-white/50 text-sm py-8">
-                                            No spymasters yet
-                                        </div>
-                                    )}
-                                </div>
-                                <Button
-                                    onClick={() => handleSetRole(Team.BLUE, PlayerRole.SPYMASTER)}
-                                    className="w-full bg-green-500 hover:bg-green-600 text-white font-bold rounded-full"
-                                >
-                                    JOIN TEAM
-                                </Button>
-                            </Card>
+                            <RoleCard
+                                title="SPYMASTERS"
+                                players={blueSpymasters}
+                                teamColor="blue"
+                                onJoinClick={() => handleSetRole(Team.BLUE, PlayerRole.SPYMASTER)}
+                            />
                         </div>
 
                         {/* CENTER COLUMN - GAME SETTINGS */}
@@ -319,34 +290,14 @@ export default function GamePage() {
 
                                 {/* Game Mode */}
                                 <div className="mb-4">
-                                    <div className="flex gap-2">
-                                        <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-6">
-                                            <div className="text-center">
-                                                <div className="font-bold">CLASSIC</div>
-                                                <div className="text-xs opacity-80">4+ PLAYERS</div>
-                                            </div>
-                                        </Button>
-                                        <Button variant="outline" className="flex-1 border-neutral-600 text-neutral-400 rounded-xl py-6" disabled>
-                                            <div className="text-center">
-                                                <div className="font-bold">DUET</div>
-                                                <div className="text-xs opacity-60">2+ PLAYERS</div>
-                                            </div>
-                                        </Button>
-                                    </div>
-                                </div>
-
-                                {/* Word Packs & Language */}
-                                <div className="mb-4">
-                                    <Button variant="outline" className="w-full border-neutral-600 text-neutral-300 hover:bg-neutral-700 rounded-xl py-4 justify-start" disabled>
-                                        <div className="flex items-center gap-2">
-                                            <div className="bg-orange-500 rounded px-2 py-1 text-white text-xs font-bold">ENGLISH</div>
-                                            <div>
-                                                <div className="font-bold text-sm">WORD PACKS & LANGUAGE</div>
-                                                <div className="text-xs text-neutral-400">CODENAMES, CODENAMES: DUET</div>
-                                            </div>
+                                    <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-xl py-6">
+                                        <div className="text-center">
+                                            <div className="font-bold">CLASSIC MODE</div>
+                                            <div className="text-xs opacity-80">4+ PLAYERS</div>
                                         </div>
                                     </Button>
                                 </div>
+
 
                                 {/* Timer */}
                                 <div className="mb-4">
@@ -394,56 +345,20 @@ export default function GamePage() {
                             </div>
 
                             {/* Red Operatives */}
-                            <Card className="bg-gradient-to-br from-red-600 to-red-700 border-0 rounded-2xl p-4">
-                                <h3 className="text-white font-bold mb-3">OPERATIVES</h3>
-                                <div className="bg-red-500/30 rounded-xl min-h-[100px] p-3 mb-3">
-                                    {redOperatives.length > 0 ? (
-                                        <div className="flex flex-wrap gap-2">
-                                            {redOperatives.map(p => (
-                                                <div key={p.id} className="bg-white/20 rounded-full px-3 py-1 text-white text-sm">
-                                                    {p.nickname}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <div className="text-center text-white/50 text-sm py-8">
-                                            No operatives yet
-                                        </div>
-                                    )}
-                                </div>
-                                <Button
-                                    onClick={() => handleSetRole(Team.RED, PlayerRole.OPERATIVE)}
-                                    className="w-full bg-green-500 hover:bg-green-600 text-white font-bold rounded-full"
-                                >
-                                    JOIN TEAM
-                                </Button>
-                            </Card>
+                            <RoleCard
+                                title="OPERATIVES"
+                                players={redOperatives}
+                                teamColor="red"
+                                onJoinClick={() => handleSetRole(Team.RED, PlayerRole.OPERATIVE)}
+                            />
 
                             {/* Red Spymasters */}
-                            <Card className="bg-gradient-to-br from-red-600 to-red-700 border-0 rounded-2xl p-4">
-                                <h3 className="text-white font-bold mb-3">SPYMASTERS</h3>
-                                <div className="bg-red-500/30 rounded-xl min-h-[100px] p-3 mb-3">
-                                    {redSpymasters.length > 0 ? (
-                                        <div className="flex flex-wrap gap-2">
-                                            {redSpymasters.map(p => (
-                                                <div key={p.id} className="bg-white/20 rounded-full px-3 py-1 text-white text-sm">
-                                                    🎭 {p.nickname}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    ) : (
-                                        <div className="text-center text-white/50 text-sm py-8">
-                                            No spymasters yet
-                                        </div>
-                                    )}
-                                </div>
-                                <Button
-                                    onClick={() => handleSetRole(Team.RED, PlayerRole.SPYMASTER)}
-                                    className="w-full bg-green-500 hover:bg-green-600 text-white font-bold rounded-full"
-                                >
-                                    JOIN TEAM
-                                </Button>
-                            </Card>
+                            <RoleCard
+                                title="SPYMASTERS"
+                                players={redSpymasters}
+                                teamColor="red"
+                                onJoinClick={() => handleSetRole(Team.RED, PlayerRole.SPYMASTER)}
+                            />
                         </div>
                     </div>
                 </div>
@@ -509,6 +424,7 @@ export default function GamePage() {
                             redRemaining={gameState.red_remaining}
                             blueRemaining={gameState.blue_remaining}
                             lastClue={gameState.last_clue}
+                            guessesMade={gameState.guesses_made_this_turn}
                             winner={gameState.winner}
                             yourTeam={gameState.your_team}
                             yourRole={gameState.your_role}

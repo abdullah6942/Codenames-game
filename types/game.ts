@@ -44,8 +44,9 @@ export interface Player {
 
 export interface Clue {
   word: string;
-  count: number;
+  count: number;  // Can be 0 (warning), -1 (unlimited), or positive integer
   team: Team;
+  guesses_remaining: number;  // Track remaining guesses for operatives
 }
 
 export interface GameState {
@@ -57,8 +58,9 @@ export interface GameState {
   red_remaining: number;
   blue_remaining: number;
   last_clue: Clue | null;
+  guesses_made_this_turn: number;  // Track guesses in current turn
   winner: Team | null;
-  
+
   // Client metadata
   your_player_id: string | null;
   your_team: Team | null;

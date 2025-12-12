@@ -16,6 +16,7 @@ interface GameStatusProps {
     redRemaining: number;
     blueRemaining: number;
     lastClue: Clue | null;
+    guessesMade: number;  // NEW: Track guesses made this turn
     winner: Team | null;
     yourTeam: Team | null;
     yourRole: PlayerRole | null;
@@ -29,6 +30,7 @@ export function GameStatus({
     redRemaining,
     blueRemaining,
     lastClue,
+    guessesMade,
     winner,
     yourTeam,
     yourRole,
@@ -99,13 +101,24 @@ export function GameStatus({
 
             {/* Last Clue */}
             {lastClue && (
-                <Card className="p-4 bg-yellow-50 border-yellow-300">
+                <Card className="p-4 bg-yellow-50 border-yellow- 300">
                     <h3 className="text-sm font-bold mb-1 text-gray-700">
                         💡 Current Clue
                     </h3>
                     <p className="text-xl font-bold text-gray-900">
-                        {lastClue.word} - {lastClue.count}
+                        {lastClue.word} - {lastClue.count === -1 ? "∞" : lastClue.count}
                     </p>
+                    {yourRole === PlayerRole.OPERATIVE && yourTeam === currentTurn && (
+                        <div className="mt-2 p-2 bg-blue-100 rounded border border-blue-300">
+                            <p className="text-sm font-semibold text-blue-800">
+                                Guesses Remaining:{" "}
+                                <span className="text-lg">
+                                    {lastClue.guesses_remaining - guessesMade}
+                                </span>
+                                {" / " + lastClue.guesses_remaining}
+                            </p>
+                        </div>
+                    )}
                 </Card>
             )}
 
